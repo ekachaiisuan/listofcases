@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model List {
+  id      Int     @id @default(autoincrement())
+  titleId String  @unique
+  content String?
+
+  author   Author @relation(fields: [authorId], references: [authorId])
+  authorId String
+
+  sections ListSection[] // ความสัมพันธ์ผ่านตัวกลาง
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Section {
+  id        Int    @id @default(autoincrement())
+  sectionId Int    @unique
+  title     String
+
+  lists ListSection[] // ความสัมพันธ์ผ่านตัวกลาง
+
+  createdAt DateTime @default(now())
+}
+
+model Author {
+  id       Int    @id @default(autoincrement())
+  authorId String @unique
+  fullname String
+
+  // 1 → many
+  lists List[]
+
+  createdAt DateTime @default(now())
+}
+
+model ListSection {
+  listId    Int
+  sectionId Int
+
+  // ลบ List → ลบเฉพาะความสัมพันธ์ใน ListSection
+  list    List    @relation(fields: [listId], references: [id], onDelete: Cascade)
+  // ลบ Section → ไม่ลบ List
+  section Section @relation(fields: [sectionId], references: [sectionId])
+
+  @@id([listId, sectionId]) // composite primary key
+}
